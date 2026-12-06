@@ -3,11 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { findCountry } from '../data/tours';
 import { useReportLoading } from '../hooks/usePageLoading';
+import { replaceTourDate, tourRouteDate } from '../hooks/useTourRoute';
 import { useSavedTours } from '../hooks/useSavedTours';
 import { useI18n, type MessageKey } from '../i18n';
 import { fetchFeaturedTours, fetchTourById } from '../services/tours';
 import type { TourItem } from '../types';
-import { discountPct, downloadIcs, googleCalendarUrl, isComingSoon, isSoldOut } from '../utils/calendar';
+import { discountPct, downloadIcs, googleCalendarUrl, isComingSoon, isSoldOut, nextDeparture, todayBangkok } from '../utils/calendar';
 import { tourPriceText } from '../utils/format';
 import { Countdown } from './Countdown';
 import { BookingDrawer } from './BookingDrawer';
@@ -46,7 +47,10 @@ export function TourPage({ id }: { id: string }) {
     fetchTourById(id).then((x) => {
       if (!alive) return;
       setTour(x);
-      setDeparture(x?.departures[0] ?? '');
+      // รอบที่เลือกไว้: รอบใน URL (ถ้ายังไม่ผ่าน) → รอบถัดไป → รอบแรก
+      const wanted = tourRouteDate();
+      const valid = wanted && x?.departures.includes(wanted) && wanted >= todayBangkok() ? wanted : null;
+      setDeparture(valid ?? (x ? nextDeparture(x) ?? x.departures[0] ?? '' : ''));
     });
     // แนะนำทัวร์อื่น: ประเทศเดียวกันก่อน
     fetchFeaturedTours().then((all) => {
@@ -239,7 +243,10 @@ export function TourPage({ id }: { id: string }) {
             <h3 className="dep-h">{t('detail.pickDate')}</h3>
             <div className="dep-list" role="group" aria-label={t('detail.pickDate')}>
               {tour.departures.map((d) => (
-                <button type="button" key={d} className={`dep${d === departure ? ' on' : ''}`} aria-pressed={d === departure} onClick={() => setDeparture(d)}>
+                <button type="button" key={d} className={`dep${d === departure ? ' on' : ''}`} aria-pressed={d === departure} onClick={() => {
+                    setDeparture(d);
+                    replaceTourDate(tour.id, d);
+                  }}>
                   {dateRange(d, tour.days)}
                 </button>
               ))}

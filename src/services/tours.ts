@@ -1,10 +1,12 @@
-import { ARTICLES, SOON_TOURS, TOURS } from '../data/tours';
+import { adminStore, onSaleTours, publicTours, soonTours } from './admin';
 import type { Article, Departure, TourItem } from '../types';
 import { sleep } from '../utils/format';
 import { storage } from './storage';
 import { nextDeparture } from '../utils/calendar';
 
+
 /**
+ * ข้อมูลมาจาก adminStore (src/services/admin.ts) ซึ่งแอดมินแก้ได้ที่หน้าแอดมิน (VITE_ADMIN_PATH)
  * จุดเดียวที่ต้องแก้เมื่อมี backend จริง ตัวอย่าง:
  *
  *   const res = await fetch(`${import.meta.env.VITE_API_URL}/tours`);
@@ -13,30 +15,38 @@ import { nextDeparture } from '../utils/calendar';
  */
 export async function fetchFeaturedTours(): Promise<TourItem[]> {
   await sleep(1600); // จำลองเวลาโหลด เพื่อโชว์ skeleton
-  return TOURS;
+  return onSaleTours();
 }
 
 /** ดึงทัวร์เดียวตาม id สำหรับหน้า #/tours/:id — คืน null ถ้าไม่พบ */
 export async function fetchTourById(id: string): Promise<TourItem | null> {
   await sleep(250);
-  return [...TOURS, ...SOON_TOURS].find((t) => t.id === id) ?? null;
+  return publicTours().find((t) => t.id === id) ?? null;
 }
 
-/** Departing Soon: ทัวร์ที่กำลังจะเปิดขาย (แยกจากทัวร์ที่ขายอยู่/เต็มแล้ว) — รอบที่ใกล้ที่สุดของแต่ละทัวร์ เรียงตามวันที่ */
-export async function fetchDepartures(): Promise<Departure[]> {
+/**
+ * Coming Soon: ทัวร์ที่กำลังจะเปิดขาย (status 'soon') — รอบที่ใกล้ที่สุดของแต่ละทัวร์ เรียงตามวันที่
+ * ข้ามทัวร์ที่ไม่มีรอบเดินทางในอนาคต (ไม่มีวันที่ หรือทุกรอบผ่านไปแล้ว)
+ */
+export async function fetchComingSoon(): Promise<Departure[]> {
   await sleep(300);
-  return SOON_TOURS.map((tour) => ({ tour, date: nextDeparture(tour) ?? tour.departures[0] })).sort((a, b) => a.date.localeCompare(b.date));
+  return soonTours()
+    .flatMap((tour) => {
+      const date = nextDeparture(tour);
+      return date ? [{ tour, date }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export async function fetchArticles(): Promise<Article[]> {
   await sleep(300);
-  return ARTICLES;
+  return adminStore.articles.list();
 }
 
 /** ดึงทัวร์หลายรายการตาม id (ใช้กับรายการที่บันทึกไว้) — id ที่ไม่พบจะไม่ถูกคืนมา */
 export async function fetchToursByIds(ids: string[]): Promise<TourItem[]> {
   await sleep(150);
-  return [...TOURS, ...SOON_TOURS].filter((t) => ids.includes(t.id));
+  return publicTours().filter((t) => ids.includes(t.id));
 }
 
 /* ---------- จำนวนการเข้าชมบทความ ----------

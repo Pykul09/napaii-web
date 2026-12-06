@@ -7,12 +7,12 @@ import { ProfileMenu } from './ProfileMenu';
 import { SavedTours } from './SavedTours';
 import { ThemeToggle } from './ThemeToggle';
 
-type NavKey = 'home' | 'tours' | 'upcoming' | 'rates' | 'articles';
+type NavKey = 'home' | 'tours' | 'soon' | 'rates' | 'articles';
 
 const NAV: { key: NavKey; href: string; label: MessageKey }[] = [
   { key: 'home', href: '#', label: 'nav.home' },
   { key: 'tours', href: '#featured', label: 'nav.tours' },
-  { key: 'upcoming', href: '#upcoming', label: 'nav.upcoming' },
+  { key: 'soon', href: '#coming-soon', label: 'nav.soon' },
   { key: 'rates', href: '#rates', label: 'nav.rates' },
   { key: 'articles', href: '#articles', label: 'nav.articles' },
 ];
@@ -20,7 +20,7 @@ const NAV: { key: NavKey; href: string; label: MessageKey }[] = [
 /** เมนูที่กำลังเลือก ตาม hash ของ URL (หน้าทัวร์ #/tours/... นับเป็นเมนู Tours) */
 function navFromHash(hash: string): NavKey {
   if (hash === '#featured' || hash.startsWith('#/tours/')) return 'tours';
-  if (hash === '#upcoming') return 'upcoming';
+  if (hash === '#coming-soon') return 'soon';
   if (hash === '#rates') return 'rates';
   if (hash === '#articles') return 'articles';
   return 'home';
@@ -29,7 +29,7 @@ function navFromHash(hash: string): NavKey {
 /** ส่วนในหน้าแรกที่ใช้ไฮไลต์เมนูตามการเลื่อน (เรียงจากบนลงล่าง) */
 const SECTIONS: { key: NavKey; id: string }[] = [
   { key: 'tours', id: 'featured' },
-  { key: 'upcoming', id: 'upcoming' },
+  { key: 'soon', id: 'coming-soon' },
   { key: 'rates', id: 'rates' },
   { key: 'articles', id: 'articles' },
 ];

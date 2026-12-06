@@ -5,6 +5,7 @@ import { isComingSoon } from '../utils/calendar';
 import { tourPriceText } from '../utils/format';
 import { useI18n, type MessageKey } from '../i18n';
 import type { TourItem } from '../types';
+import { photoCreditLine } from '../utils/photo';
 
 interface Props {
   tour: TourItem;
@@ -146,11 +147,7 @@ export function PdfPreview({ tour, departure, included, open, onClose }: Props) 
           </ul>
           <p className="pdf-note">{t('detail.incNote')}</p>
 
-          {tour.cover && (
-            <p className="pdf-credit">
-              Photo: {tour.cover.author} · {tour.cover.license} (Wikimedia Commons)
-            </p>
-          )}
+          {photoCreditLine(tour.cover) && <p className="pdf-credit">{photoCreditLine(tour.cover)}</p>}
         </article>
       </div>
     </div>,

@@ -8,7 +8,7 @@ export const en = {
   'meta.description': 'Discover curated group tours to Japan, Korea, Taiwan, Vietnam and more. Book your next trip with Napaii.',
 
   'nav.home': 'Home',
-  'nav.upcoming': 'Departures',
+  'nav.soon': 'Coming Soon',
   'nav.articles': 'Articles',
   'nav.main': 'Main navigation',
 
@@ -111,9 +111,9 @@ export const en = {
 
   'common.free': 'Free',
 
-  'upcoming.title': 'Departing Soon',
-  'upcoming.sub': 'The next departures — grab your seat before they fill up.',
-  'upcoming.empty': 'No upcoming tours for this country yet.',
+  'soonList.title': 'Coming Soon',
+  'soonList.sub': 'New tours opening for booking soon — get notified first.',
+  'soonList.empty': 'No upcoming tours for this country yet.',
 
   'filter.all': 'All',
 
