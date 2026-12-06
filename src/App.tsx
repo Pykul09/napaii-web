@@ -12,11 +12,12 @@ import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { RouteLoader } from './components/RouteLoader';
 import { ProfilePage } from './components/ProfilePage';
+import { AdminPage } from './components/admin/AdminPage';
 import { TourPage } from './components/TourPage';
-import { UpcomingDepartures } from './components/UpcomingDepartures';
+import { ComingSoonTours } from './components/ComingSoonTours';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { recalledHomeScroll, useProfileRoute, useTourRoute } from './hooks/useTourRoute';
+import { recalledHomeScroll, useAdminRoute, useProfileRoute, useTourRoute } from './hooks/useTourRoute';
 import { useTheme } from './hooks/useTheme';
 import { LanguageProvider } from './i18n';
 
@@ -25,6 +26,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const tourId = useTourRoute();
   const onProfile = useProfileRoute();
+  const onAdmin = useAdminRoute();
   const wasTour = useRef(false);
 
   // เปลี่ยนหน้า: เข้าหน้าทัวร์ → เลื่อนขึ้นบน / กลับหน้าแรก → ไปหัวข้อที่กด หรือกลับตำแหน่งเดิม
@@ -43,6 +45,12 @@ export default function App() {
     <LanguageProvider>
       <ToastProvider>
         <AuthProvider>
+          {onAdmin ? (
+            // หลังบ้าน: แสดงแยกจากหน้าเว็บ ไม่มี navbar/โฆษณา
+            <div className="app ready">
+              <AdminPage />
+            </div>
+          ) : (
           <div className={`app${ready ? ' ready' : ''}`}>
             <BootLoader onDone={() => setReady(true)} />
             {/* loading ทุกครั้งที่เปลี่ยนหน้า (หน้าแรก ↔ หน้าทัวร์ / ทัวร์ → ทัวร์) */}
@@ -55,7 +63,7 @@ export default function App() {
                 <AdLeaderboard />
                 <FeaturedTours />
                 <CommunityCta />
-                <UpcomingDepartures />
+                <ComingSoonTours />
                 <AdBanner />
                 <CurrencyRates />
                 <Articles />
@@ -69,6 +77,7 @@ export default function App() {
             <ContactFab />
             <AuthModal />
           </div>
+          )}
         </AuthProvider>
       </ToastProvider>
     </LanguageProvider>

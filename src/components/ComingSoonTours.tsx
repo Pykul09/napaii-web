@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { COUNTRIES } from '../data/tours';
 import { rememberHomeScroll, tourHref } from '../hooks/useTourRoute';
 import { useI18n } from '../i18n';
-import { fetchDepartures } from '../services/tours';
+import { fetchComingSoon } from '../services/tours';
 import type { CountryCode, Departure } from '../types';
 import { cssVars, maskPrice } from '../utils/format';
 import { toneStyle } from './Poster';
@@ -11,7 +11,10 @@ import { Reveal } from './Reveal';
 
 type Filter = CountryCode | 'all';
 
-/** ส่วน "ทัวร์ใกล้ออกเดินทาง" — ทัวร์ที่กำลังจะเปิดขาย กรองตามประเทศได้ (แบบเดียวกับทัวร์แนะนำ) */
+/**
+ * ส่วน "เปิดจองเร็ว ๆ นี้" — ทัวร์ที่แอดมินตั้งสถานะ "เร็ว ๆ นี้" (ยังไม่เปิดขาย)
+ * แสดงรอบที่ใกล้ที่สุดของแต่ละทัวร์ ราคาเป็น ฿XX,XXX กรองตามประเทศได้ (แบบเดียวกับทัวร์แนะนำ)
+ */
 /** สีกล่องวันที่ = สีประจำเดือน (ตามอัญมณีประจำเดือนเกิด) */
 const MONTH_COLORS: [string, string][] = [
   ['#b4232f', '#7f1d1d'], // ม.ค. โกเมน (Garnet) — แดงเข้ม
@@ -32,7 +35,7 @@ const monthColor = (iso: string) => {
   return { background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: `0 6px 16px ${a}55` };
 };
 
-export function UpcomingDepartures() {
+export function ComingSoonTours() {
   const { t, loc, month, day, price } = useI18n();
   const [items, setItems] = useState<Departure[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
@@ -40,7 +43,7 @@ export function UpcomingDepartures() {
 
   useEffect(() => {
     let alive = true;
-    fetchDepartures().then((data) => alive && setItems(data));
+    fetchComingSoon().then((data) => alive && setItems(data));
     return () => {
       alive = false;
     };
@@ -58,10 +61,10 @@ export function UpcomingDepartures() {
 
   return (
     <>
-      <Reveal className="sh" id="upcoming" style={cssVars({ marginTop: 56 })}>
+      <Reveal className="sh" id="coming-soon" style={cssVars({ marginTop: 56 })}>
         <div>
-          <h2>{t('upcoming.title')}</h2>
-          <p>{t('upcoming.sub')}</p>
+          <h2>{t('soonList.title')}</h2>
+          <p>{t('soonList.sub')}</p>
         </div>
       </Reveal>
       <Reveal className="chips countries">
@@ -119,7 +122,7 @@ export function UpcomingDepartures() {
               </a>
             ))
           ) : (
-            <p style={{ padding: 24, color: 'var(--mut)' }}>{t('upcoming.empty')}</p>
+            <p style={{ padding: 24, color: 'var(--mut)' }}>{t('soonList.empty')}</p>
           )}
         </div>
       </Reveal>

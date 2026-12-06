@@ -3,6 +3,7 @@ import { findCountry } from '../data/tours';
 import { useI18n } from '../i18n';
 import type { TourItem, TourPhoto } from '../types';
 import { Poster, toneStyle } from './Poster';
+import { photoCredit } from '../utils/photo';
 
 interface Slide {
   src?: string;
@@ -24,7 +25,7 @@ export function tourSlides(tour: TourItem): Slide[] {
   if (photos.length) {
     return photos.slice(0, 4).map((p) => {
       const src = p.large ?? p.src;
-      return { src, thumb: smaller(src), credit: `© ${p.author} · ${p.license}`, variant: tour.variant };
+      return { src, thumb: smaller(src), credit: photoCredit(p), variant: tour.variant };
     });
   }
   if (tour.images?.length) return tour.images.slice(0, 4).map((src) => ({ src, variant: tour.variant }));

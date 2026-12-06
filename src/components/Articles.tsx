@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TOURS } from '../data/tours';
 import { rememberHomeScroll, tourHref } from '../hooks/useTourRoute';
 import { useI18n } from '../i18n';
 import { articleViews, fetchArticles, recordArticleView } from '../services/tours';
+import { onSaleTours } from '../services/admin';
 import type { Article, TourItem } from '../types';
 import { isSoldOut, nextDeparture } from '../utils/calendar';
 import { cssVars } from '../utils/format';
@@ -11,6 +11,7 @@ import { BookingDrawer } from './BookingDrawer';
 import { Poster, toneStyle } from './Poster';
 import { PriceTag } from './TourCard';
 import { Reveal } from './Reveal';
+import { photoCreditLine } from '../utils/photo';
 
 /** รูปย่อ 960px สำหรับการ์ด (รูปจาก Wikimedia เป็น URL thumbnail ที่เปลี่ยนขนาดได้) */
 const small = (url: string): string => url.replace(/\/\d+px-/, '/960px-');
@@ -111,7 +112,7 @@ function ArticleReader({ article, views, onClose }: { article: Article | null; v
   const [tour, setTour] = useState<TourItem | undefined>(undefined);
   useEffect(() => {
     if (!article) return;
-    const available = TOURS.filter((x) => !isSoldOut(x) && nextDeparture(x));
+    const available = onSaleTours().filter((x) => !isSoldOut(x) && nextDeparture(x));
     setTour(available[Math.floor(Math.random() * available.length)]);
   }, [article]);
 
@@ -159,11 +160,7 @@ function ArticleReader({ article, views, onClose }: { article: Article | null; v
               </section>
             )}
 
-            {article.cover && (
-              <p className="ar-credit">
-                Photo: {article.cover.author} · {article.cover.license} (Wikimedia Commons)
-              </p>
-            )}
+            {photoCreditLine(article.cover) && <p className="ar-credit">{photoCreditLine(article.cover)}</p>}
           </div>
 
           {/* ด้านข้าง: ข้อมูลสรุป + ทัวร์ที่เกี่ยวข้อง */}

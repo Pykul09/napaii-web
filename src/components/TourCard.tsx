@@ -11,6 +11,7 @@ import { Poster, toneStyle } from './Poster';
 import { HeartIcon } from './SavedTours';
 import { Countdown } from './Countdown';
 import { discountPct, isSoldOut, nextDeparture } from '../utils/calendar';
+import { photoCredit } from '../utils/photo';
 
 const LOW_SEATS = 8;
 
@@ -50,7 +51,7 @@ export function TourCard({ tour, index, departure, countdown = false }: Props) {
     {/* การ์ดเป็นลิงก์จริง → เปิดหน้ารายละเอียดทัวร์ (คลิกขวาเปิดแท็บใหม่ได้ คีย์บอร์ดกด Enter ได้) */}
     <a
       className={`card clickable${soldOut ? ' sold-out' : ''}`}
-      href={tourHref(tour.id)}
+      href={tourHref(tour.id, departure)}
       style={toneStyle(tour.variant, { '--d': index })}
       aria-label={`${name}${soldOut ? ` (${t('tour.soldOut')})` : ''} — ${t('detail.open')}`}
       onClick={rememberHomeScroll}
@@ -134,7 +135,7 @@ function CardArt({ tour }: { tour: TourItem }) {
       alt=""
       loading="lazy"
       decoding="async"
-      title={`© ${tour.cover.author} · ${tour.cover.license}`}
+      title={photoCredit(tour.cover)}
       onError={() => setFailed(true)}
     />
   );

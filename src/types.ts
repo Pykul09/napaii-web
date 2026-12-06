@@ -68,8 +68,12 @@ export interface TourPhoto {
   page: string;
 }
 
-/** สถานะการขายของทัวร์: 'soon' = กำลังจะเปิดขาย (ยังไม่เปิดราคา/ยังจองไม่ได้) */
-export type TourStatus = 'onsale' | 'soon';
+/**
+ * สถานะการขายของทัวร์ (ตั้งโดยแอดมิน)
+ * - 'onsale' เปิดขาย / 'soon' กำลังจะเปิดขาย (ยังไม่เปิดราคา/ยังจองไม่ได้) / 'draft' ซ่อน ไม่แสดงบนหน้าเว็บ
+ * ส่วน HOT, ลดราคา, เต็ม ไม่ใช่สถานะ — มาจาก hot, originalPrice+promoEnds และ seatsLeft ตามลำดับ
+ */
+export type TourStatus = 'onsale' | 'soon' | 'draft';
 
 export interface TourItem {
   id: string;
