@@ -140,7 +140,14 @@ class LocalDemoAuthService implements AuthService {
     const current = this.getSession();
     if (!current) throw new AuthError('BAD_CREDENTIALS');
     const name = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
-    const profile: Profile = { ...current.profile, birthDate, phone, gender: current.profile?.gender ?? 'undisclosed' };
+    const profile: Profile = {
+      ...current.profile,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      birthDate,
+      phone,
+      gender: current.profile?.gender ?? 'undisclosed',
+    };
     const next: User = { ...current, name, profile };
 
     if (current.provider === 'email') {

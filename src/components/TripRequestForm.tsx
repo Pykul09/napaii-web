@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { COUNTRIES, findCountry } from '../data/tours';
 import { useI18n, type MessageKey } from '../i18n';
@@ -48,11 +48,11 @@ export function TripRequestForm({ request, onSubmit }: Props) {
   const { user } = useAuth();
   const group = request === 'group';
 
-  // ตัวเลือกเดือนเดินทาง: 12 เดือนถัดไป
+  // ตัวเลือกเดือนเดินทาง: เดือนนี้ + 12 เดือนถัดไป
   const months = useMemo(() => {
     const now = new Date();
-    return Array.from({ length: 12 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() + 1 + i, 1);
+    return Array.from({ length: 13 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     });
   }, []);
@@ -69,6 +69,18 @@ export function TripRequestForm({ request, onSubmit }: Props) {
   const [phone, setPhone] = useState(user?.profile?.phone ?? '');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+
+  // ล็อกอิน/แก้โปรไฟล์หลังเปิดเว็บ (ฟอร์มสร้างไว้ตั้งแต่โหลดหน้า) → เติมชื่อ/เบอร์ใหม่
+  // แทนเฉพาะช่องที่ว่างหรือยังเป็นค่าที่ระบบเติมไว้ ไม่ทับสิ่งที่ลูกค้าพิมพ์เอง
+  const auto = useRef({ name: name, phone: phone });
+  useEffect(() => {
+    if (!user) return;
+    const prev = auto.current;
+    const next = { name: user.name, phone: user.profile?.phone ?? '' };
+    setName((v) => (!v || v === prev.name ? next.name : v));
+    setPhone((v) => (!v || v === prev.phone ? next.phone : v));
+    auto.current = next;
+  }, [user]);
 
   const countryName = country === 'other' ? t('trip.otherCountry') : country ? loc(findCountry(country).name) : '';
   const monthName = month ? monthYear(`${month}-01`) : t('trip.flexible');

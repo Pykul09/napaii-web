@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useI18n, type MessageKey } from '../i18n';
-import type { AuthProvider } from '../types';
+import type { AuthProvider, User } from '../types';
 import { initials } from '../utils/format';
 import { calcAge, isValidBirthDate, isValidPhone, normalizePhone, todayISO } from '../utils/validation';
 
@@ -11,6 +11,10 @@ const splitName = (full: string): [string, string] => {
   const parts = full.trim().split(/\s+/);
   return [parts[0] ?? '', parts.slice(1).join(' ')];
 };
+
+/** ชื่อ / นามสกุลของผู้ใช้ — ใช้ค่าที่บันทึกแยกไว้ก่อน (ชื่อที่มีช่องว่างจะไม่ถูกตัดผิด) ไม่มีค่อยแยกจากชื่อเต็ม */
+const nameParts = (user: User): [string, string] =>
+  user.profile?.firstName !== undefined ? [user.profile.firstName, user.profile.lastName ?? ''] : splitName(user.name);
 
 /** ไอคอนผู้ให้บริการ login */
 function ProviderIcon({ provider }: { provider: AuthProvider }) {
@@ -35,7 +39,7 @@ export function ProfilePage() {
   // เติมฟอร์มจากข้อมูลผู้ใช้ทุกครั้งที่เปิดโหมดแก้ไข / ผู้ใช้เปลี่ยน
   useEffect(() => {
     if (!user) return;
-    const [firstName, lastName] = splitName(user.name);
+    const [firstName, lastName] = nameParts(user);
     setForm({ firstName, lastName, birthDate: user.profile?.birthDate ?? '', phone: user.profile?.phone ?? '' });
     setErrors({});
   }, [user, editing]);
@@ -60,7 +64,7 @@ export function ProfilePage() {
     );
   }
 
-  const [firstName, lastName] = splitName(user.name);
+  const [firstName, lastName] = nameParts(user);
   const birth = user.profile?.birthDate || '';
   const phone = user.profile?.phone || '';
   const social = user.provider !== 'email';
