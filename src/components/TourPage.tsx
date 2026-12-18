@@ -243,7 +243,8 @@ export function TourPage({ id }: { id: string }) {
             <h3 className="dep-h">{t('detail.pickDate')}</h3>
             <div className="dep-list" role="group" aria-label={t('detail.pickDate')}>
               {tour.departures.map((d) => (
-                <button type="button" key={d} className={`dep${d === departure ? ' on' : ''}`} aria-pressed={d === departure} onClick={() => {
+                // รอบที่ออกเดินทางไปแล้ว: แสดงไว้แต่เลือก/จองไม่ได้
+                <button type="button" key={d} className={`dep${d === departure ? ' on' : ''}`} aria-pressed={d === departure} disabled={d < todayBangkok()} onClick={() => {
                     setDeparture(d);
                     replaceTourDate(tour.id, d);
                   }}>

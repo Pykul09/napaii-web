@@ -211,6 +211,7 @@ a.rm { text-decoration: none; display: inline-block; text-align: center; }
 .dep { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
 .dep:hover { border-color: var(--mut); }
 .dep.on { border-color: var(--ink); box-shadow: 0 0 0 3px var(--soft); font-weight: 700; }
+.dep:disabled { cursor: not-allowed; opacity: 0.45; text-decoration: line-through; border-color: var(--line); }
 @media (max-width: 560px) {
   .countries { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-right: calc(-1 * clamp(18px, 4vw, 40px)); padding-right: 18px; scrollbar-width: none; }
   .countries::-webkit-scrollbar { display: none; }
@@ -497,6 +498,8 @@ a.rm { text-decoration: none; display: inline-block; text-align: center; }
 
 /* หน้าแรก — ลดขอบซ้ายขวาและขยายความกว้างสูงสุด ให้การ์ดใหญ่ขึ้น (หน้าทัวร์ยังใช้ .wrap ปกติ) */
 #featured.wrap { max-width: 1320px; padding-left: clamp(12px, 2vw, 16px); padding-right: clamp(12px, 2vw, 16px); }
+/* แถบชิปประเทศบนมือถือ: ยืดชนขอบจอให้เท่ากับขอบหน้าแรก (ไม่ให้ล้นจนหน้าเลื่อนซ้ายขวาได้) */
+@media (max-width: 560px) { #featured .countries { margin-right: calc(-1 * clamp(12px, 2vw, 16px)); } }
 
 /* บทความ — รูปจริง วันที่ และ popup อ่านบทความ */
 .art .poster-img { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PROMO_POPUP } from '../data/promoPopup';
-import { findCountry, TOURS } from '../data/tours';
+import { findCountry } from '../data/tours';
 import { rememberHomeScroll, tourHref } from '../hooks/useTourRoute';
 import { useI18n } from '../i18n';
+import { onSaleTours } from '../services/admin';
 import { storage } from '../services/storage';
 import { discountPct, nextDeparture, todayBangkok } from '../utils/calendar';
 
@@ -48,7 +49,8 @@ export function PromoPopup({ ready }: { ready: boolean }) {
   // ทัวร์ที่ลดราคามากที่สุด 3 อันดับ (เท่ากันเลือกที่ประหยัดเป็นเงินมากกว่า) — ไม่มีโปรเลย = ไม่แสดงป๊อปอัป
   const deals = useMemo(
     () =>
-      TOURS.filter((x) => discountPct(x) > 0)
+      // ใช้ข้อมูลจาก admin (ทัวร์ที่เปิดขายจริง ไม่รวม draft) ให้ตรงกับหน้าเว็บ
+      onSaleTours().filter((x) => discountPct(x) > 0)
         .sort((a, b) => discountPct(b) - discountPct(a) || b.originalPrice! - b.price - (a.originalPrice! - a.price))
         .slice(0, PROMO_POPUP.maxDeals),
     [],

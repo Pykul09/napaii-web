@@ -41,6 +41,9 @@ export interface Profile {
   phone: string;
   gender: Gender;
   nationalIdLast4?: string;
+  /** ชื่อ/นามสกุลที่กรอกแยกในหน้าโปรไฟล์ (ชื่ออาจมีช่องว่าง เช่น "Mary Jane") — ไม่มี = แยกจาก User.name */
+  firstName?: string;
+  lastName?: string;
 }
 
 export interface User {
